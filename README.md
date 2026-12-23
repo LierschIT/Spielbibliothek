@@ -69,7 +69,7 @@ Beenden über *Server beenden* oben rechts oder durch Schließen des minimierten
 
 | In einer Kategorie | Bedeutung |
 |---|---|
-| einzelne Datei (`.exe`, `.msi`, `.7z`, `.iso` …) | ein Spiel |
+| einzelne Datei (`.exe`, `.msi`, `.7z`, `.zip`, `.rar`, `.iso` …) | ein Spiel |
 | Ordner | ein Spiel; Haupt-Datei ist die GOG-`setup_*.exe`, sonst das Disc-Abbild (CD 1), die erste Episode, eine Datei mit „setup“ im Namen oder die größte Datei |
 
 | Im Spielordner | Bedeutung |
@@ -139,7 +139,7 @@ privaten Gebrauch gedacht und deshalb nicht Teil dieses Repos.
 
 ## Sicherheit
 
-Der Server ist nur auf diesem PC erreichbar und startet nur Dateien, die er selbst in der
+Der Server ist nur auf dem ausführenden PC erreichbar und startet nur Dateien, die er selbst in der
 Sammlung gefunden hat:
 
 - lauscht nur auf `localhost`, Anfragen aus dem Netzwerk werden abgewiesen

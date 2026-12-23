@@ -42,7 +42,7 @@ function initials(title) {
 const KIND = {
   installer: { short: 'EXE', label: 'Installer', action: 'Installieren' },
   msi: { short: 'MSI', label: 'Installer', action: 'Installieren' },
-  archive: { short: '7Z', label: '7z-Archiv', action: 'Entpacken …' },
+  archive: { short: '7Z', label: 'Archiv', action: 'Entpacken …' },
   iso: { short: 'ISO', label: 'ISO-Abbild', action: 'ISO einbinden' },
   disc: { short: 'CUE', label: 'Disc-Image (cue/bin)', action: 'Im Explorer zeigen' },
   folder: { short: 'DIR', label: 'Ordner', action: 'Ordner öffnen' },
@@ -52,6 +52,11 @@ const KIND = {
 function kindShort(f) {
   if (f.kind === 'archive') return (f.ext || '.7z').slice(1).toUpperCase();
   return KIND[f.kind]?.short || '?';
+}
+// Archive nach ihrem tatsächlichen Format benennen: "7z-Archiv", "ZIP-Archiv", "RAR-Archiv"
+function kindLabel(f) {
+  if (f.kind === 'archive' && f.ext) return (f.ext === '.7z' ? '7z' : f.ext.slice(1).toUpperCase()) + '-Archiv';
+  return KIND[f.kind]?.label || 'Datei';
 }
 function gameType(g) {
   if (!g.main) return 'folder';
@@ -247,7 +252,7 @@ function openGame(id, keepScroll = false) {
         <div class="list">${e.items.map(f => fileRow(f)).join('')}</div>`).join('')}</div>` : '';
 
   const imgVar = g.cover ? ` style="--img:url('${esc(g.cover)}')"` : '';
-  const kindLabel = g.main ? KIND[g.main.kind].label : 'Ordner';
+  const mainLabel = g.main ? kindLabel(g.main) : 'Ordner';
   $('#drawer-content').innerHTML = `
     <div class="hero">
       ${g.cover ? `<div class="hero-bg"${imgVar}></div>` : ''}
@@ -257,7 +262,7 @@ function openGame(id, keepScroll = false) {
         <div class="facts">${facts}</div>
         <div class="badges">
           <span class="badge">${esc(g.category)}</span>
-          <span class="badge">${esc(kindLabel)}</span>
+          <span class="badge">${esc(mainLabel)}</span>
           ${badges.map(b => `<span class="badge ${b === 'GOG' ? 'gog' : b === 'Deutsch' ? 'de' : ''}">${esc(b)}</span>`).join('')}
         </div>
         ${g.description ? `<p class="desc">${esc(g.description)}</p>` : '<p class="desc muted">Keine Beschreibung hinterlegt. Ergänzen in _Startseite\\metadata.json.</p>'}
