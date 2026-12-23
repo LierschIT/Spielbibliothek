@@ -1,0 +1,11 @@
+{
+  "_hinweis": "Vorlage. Als config.json neben server.ps1 speichern und anpassen. Alle Einträge sind optional; fehlt einer, gilt der hier gezeigte Standardwert.",
+  "libraryRoot": "",
+  "port": 8765,
+  "defaultExtractBase": "C:\\Games",
+  "toolDirs": {
+    "DirectX": "DXSETUP.exe"
+  },
+  "fixDirPattern": "(?i)^(fix(ed)?|patch-?files)$",
+  "fixFilePattern": "(?i)^fix(ed)?([ _.-]|$)"
+}

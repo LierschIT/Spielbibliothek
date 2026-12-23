@@ -1,0 +1,30 @@
+{
+  "_hinweis": "Beispiel. Als metadata.json neben server.ps1 speichern. Schlüssel = ID des Spiels (Ordner- bzw. Dateiname ohne Version in Kleinbuchstaben, Sonderzeichen durch '-' ersetzt, ä -> ae). Alle Felder sind optional; fehlende Angaben ergänzt fetch-covers.ps1 aus Steam.",
+  "games": {
+    "beispielspiel": {
+      "title": "Beispielspiel: Die Rückkehr",
+      "year": 2004,
+      "developer": "Beispiel Studios",
+      "genre": "Abenteuer, Rätsel",
+      "description": "Eigene Kurzbeschreibung, die in der Detailansicht erscheint.",
+      "tip": "Hinweis, der hervorgehoben über den Dateien steht, z. B. zur Installation.",
+      "version": "1.2 (Final)",
+      "steamAppId": 12345
+    },
+    "ein-spiel-mit-mehreren-dateien": {
+      "title": "Ein Spiel mit mehreren Dateien",
+      "primary": "setup_ein_spiel",
+      "labels": {
+        "setup_ein_spiel_editor_1.0.exe": "Level-Editor",
+        "Handbuch.pdf": "Handbuch (deutsch)"
+      },
+      "runAsAdmin": true
+    },
+    "ein-spiel-ohne-steam": {
+      "title": "Ein Spiel ohne Steam-Eintrag",
+      "noSteam": true,
+      "year": 1998,
+      "description": "Mit \"noSteam\" sucht fetch-covers.ps1 nicht bei Steam; ein eigenes Cover kann als covers\\ein-spiel-ohne-steam.jpg (oder .png/.webp) abgelegt werden."
+    }
+  }
+}

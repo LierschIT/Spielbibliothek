@@ -1,0 +1,17 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Windows PowerShell 5.1 liest Skripte ohne BOM als ANSI: Umlaute gingen kaputt
+[*.{ps1,psd1}]
+charset = utf-8-bom
+indent_size = 4
+end_of_line = crlf
+
+[*.bat]
+end_of_line = crlf

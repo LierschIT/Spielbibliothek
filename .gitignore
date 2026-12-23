@@ -1,0 +1,31 @@
+# Nur die Software gehört ins Repo. Alles andere im Hauptverzeichnis
+# (Spiele, Werkzeug-Ordner, eigene Hinweise wie README.txt) bleibt draußen.
+/*
+!/.github/
+!/docs/
+!/tests/
+!/_Startseite/
+!/.gitignore
+!/.gitattributes
+!/.editorconfig
+!/README.md
+!/LICENSE
+!/CHANGELOG.md
+!/PSScriptAnalyzerSettings.psd1
+!/Spielebibliothek starten.bat
+
+# Persönliche Daten der eigenen Sammlung
+/_Startseite/config.json
+/_Startseite/metadata.json
+/_Startseite/steam-info.json
+/_Startseite/covers/
+/_Startseite/LIESMICH.txt
+
+# Drittsoftware (z. B. portables 7-Zip) wird nicht mitgeliefert
+/_Startseite/tools/
+
+# Windows / Editoren
+Thumbs.db
+desktop.ini
+*.orig
+.vscode/
