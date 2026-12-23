@@ -40,6 +40,14 @@ Läuft mit dem Windows-eigenen PowerShell 5.1, ohne Installation und ohne Intern
 
 ## Installation
 
+Die fertige ZIP gibt es unter [Releases](https://github.com/LierschIT/Spielbibliothek/releases).
+
+> **Vor dem Entpacken:** Windows markiert Dateien aus heruntergeladenen ZIPs als „aus dem Internet“.
+> Dann kann beim Start eine SmartScreen-Warnung erscheinen oder PowerShell das Skript blockieren.
+> Abhilfe: Rechtsklick auf die ZIP → *Eigenschaften* → unten *Zulassen* anhaken → *OK*, danach entpacken.
+> Alternativ nach dem Entpacken in PowerShell:
+> `Get-ChildItem -Recurse 'E:\Spielebibliothek-1.0.0' | Unblock-File`
+
 1. Den Ordner `_Startseite` und die Datei `Spielebibliothek starten.bat` in das
    **Hauptverzeichnis der Sammlung** kopieren, also dorthin, wo die Kategorie-Ordner liegen:
 
@@ -174,8 +182,9 @@ scans the collection folders and shows every game with cover art and details. Fr
 you can launch installers, extract `.7z`/`.zip`/`.rar` archives (7-Zip or Windows tar, elevated
 if needed), mount ISO images and copy fix files into a game's install folder (originals are
 kept as `.orig`). Covers and basic info can be fetched once from the public Steam store API.
-The UI is in German. Copy `_Startseite` and `Spielebibliothek starten.bat` into the root of
-your collection and double-click the batch file. See `config.example.json` and
+The UI is in German. Download the ZIP from Releases, unblock it first (right-click →
+*Properties* → *Unblock*), then copy `_Startseite` and `Spielebibliothek starten.bat` into the root
+of your collection and double-click the batch file. See `config.example.json` and
 `metadata.example.json` for options.
 
 ## Lizenz
