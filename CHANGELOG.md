@@ -2,7 +2,7 @@
 
 ## 1.0.0
 
-Erste öffentliche Version.
+Erste öffentliche Version. Entwickelt mit Unterstützung von Claude (Anthropic) als KI-Assistent.
 
 - Lokale Startseite für eine Spielesammlung auf Festplatte oder USB-Laufwerk (PowerShell 5.1, ohne Installation)
 - Erkennt Installer (.exe/.msi), Archive (.7z/.zip/.rar), ISO- und cue/bin-Abbilder, Extras (DLCs, Patches, Mods, Redist), PDF-Handbücher und Hinweistexte

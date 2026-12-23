@@ -187,6 +187,12 @@ The UI is in German. Download the ZIP from Releases, unblock it first (right-cli
 of your collection and double-click the batch file. See `config.example.json` and
 `metadata.example.json` for options.
 
+## Entstehung
+
+Entwickelt von LierschIT mit Unterstützung von Claude (Anthropic) als KI-Assistent.
+
+*Developed by LierschIT with assistance from Claude (Anthropic) as an AI assistant.*
+
 ## Lizenz
 
 [MIT](LICENSE)
