@@ -117,6 +117,13 @@ Describe 'Get-FixPlan' {
         New-Item -ItemType Directory -Force $target | Out-Null
         (Get-FixPlan $src $target).found | Should -BeFalse
     }
+    It 'verlässt nie den gewählten Ordner, wenn die Ordnerstruktur nicht passt' {
+        $target = Join-Path $TestDrive 'flach\Spiel'
+        New-TestFile (Join-Path $target 'game.exe') 'ALT'     # Exe liegt direkt im Ziel, Fix erwartet Bin\game.exe
+        $plan = Get-FixPlan $src $target
+        $plan.found | Should -BeFalse
+        $plan.base | Should -Be $target
+    }
     It 'überspringt Hüll-Ordner' {
         $wrap = Join-Path $TestDrive 'huelle'
         New-TestFile (Join-Path $wrap 'Release\Inhalt\game.exe')

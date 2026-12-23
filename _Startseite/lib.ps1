@@ -25,7 +25,12 @@ function Get-FileId([string]$path) {
 
 function Read-TextAuto([string]$path) {
     $bytes = [IO.File]::ReadAllBytes($path)
-    if ($bytes.Length -gt 200000) { $bytes = $bytes[0..199999] }
+    if ($bytes.Length -gt 200000) {
+        # Nicht mitten in einem UTF-8-Zeichen abschneiden (sonst würde der ganze Text als ANSI gelesen)
+        $n = 200000
+        while ($n -gt 0 -and ($bytes[$n] -band 0xC0) -eq 0x80) { $n-- }
+        $bytes = [byte[]]$bytes[0..($n - 1)]
+    }
     if ([IO.Path]::GetExtension($path) -eq '.nfo') {
         # NFO-Dateien sind klassisch im DOS-Zeichensatz (CP437) mit ASCII-Art
         return [Text.Encoding]::GetEncoding(437).GetString($bytes)
@@ -60,6 +65,14 @@ function Get-AppConfig {
     catch { Write-Warning "config.json ist kein gültiges JSON und wird ignoriert: $($_.Exception.Message)"; return $null }
 }
 
+# Regex aus config.json; ungültige Ausdrücke würden sonst jeden Scan abbrechen -> Warnung und Standardwert
+function Get-RegexSetting($cfg, [string]$name, [string]$default) {
+    $v = [string](Get-Prop $cfg $name)
+    if (-not $v) { return $default }
+    try { [void][regex]::new($v); return $v }
+    catch { Write-Warning "config.json: '$name' ist kein gültiger regulärer Ausdruck, Standard wird verwendet."; return $default }
+}
+
 function Initialize-AppConfig {
     $cfg = Get-AppConfig
     $script:Config = $cfg
@@ -77,8 +90,8 @@ function Initialize-AppConfig {
     $script:RootDir = $root
 
     # Nicht $script:Port nennen: das wäre derselbe Script-Scope wie der -Port-Parameter von server.ps1
-    $cfgPort = Get-Prop $cfg 'port'
-    $script:DefaultPort = if ($cfgPort -as [int]) { [int]$cfgPort } else { 8765 }
+    $cfgPort = (Get-Prop $cfg 'port') -as [int]
+    $script:DefaultPort = if ($cfgPort -ge 1 -and $cfgPort -le 65535) { $cfgPort } else { 8765 }
 
     $base = Get-Prop $cfg 'defaultExtractBase'
     $script:DefaultExtractBase = if ($base) { [string]$base } else { 'C:\Games' }
@@ -89,10 +102,8 @@ function Initialize-AppConfig {
     if ($td) { foreach ($p in $td.PSObject.Properties) { $script:ToolDirs[$p.Name] = [string]$p.Value } }
 
     # Fix-Ordner bzw. -Archive (z. B. "Fix", "Fixed"): werden nicht gestartet, sondern in den Installationsordner des Spiels kopiert
-    $script:FixDirPattern = Get-Prop $cfg 'fixDirPattern'
-    if (-not $script:FixDirPattern) { $script:FixDirPattern = '(?i)^(fix(ed)?|patch-?files)$' }
-    $script:FixFilePattern = Get-Prop $cfg 'fixFilePattern'
-    if (-not $script:FixFilePattern) { $script:FixFilePattern = '(?i)^fix(ed)?([ _.-]|$)' }
+    $script:FixDirPattern = Get-RegexSetting $cfg 'fixDirPattern' '(?i)^(fix(ed)?|patch-?files)$'
+    $script:FixFilePattern = Get-RegexSetting $cfg 'fixFilePattern' '(?i)^fix(ed)?([ _.-]|$)'
 
     # Nie als Kategorie behandeln: die App selbst, System- und Git-Ordner
     $script:SkipDirs = @((Split-Path $script:AppDir -Leaf), 'System Volume Information', '$RECYCLE.BIN', '.git', '.github')
@@ -287,12 +298,16 @@ function Get-FixPlan([string]$srcRoot, [string]$target) {
     if (Test-Path -LiteralPath (Join-Path $target $rel) -PathType Leaf) {
         $found = $true
     } else {
-        $hit = Get-ChildItem -LiteralPath $target -Recurse -Depth 6 -File -Force -Filter $anchor.Name -ErrorAction SilentlyContinue |
-            Sort-Object { $_.FullName.Split('\').Count } | Select-Object -First 1
-        if ($hit) {
-            $base = $hit.DirectoryName
-            for ($i = 0; $i -lt $depth; $i++) { $base = Split-Path $base -Parent }
-            $found = $true
+        # Nur Treffer, deren Ordnerstruktur zur Fix-Quelle passt (z. B. ...\Binaries\Win32\game.exe) –
+        # sonst würde das Hochgehen um $depth Ebenen aus dem gewählten Ordner herausführen
+        $hits = Get-ChildItem -LiteralPath $target -Recurse -Depth 6 -File -Force -Filter $anchor.Name -ErrorAction SilentlyContinue |
+            Sort-Object { $_.FullName.Split('\').Count }
+        foreach ($hit in $hits) {
+            if ($relDir -and -not $hit.DirectoryName.EndsWith('\' + $relDir, [StringComparison]::OrdinalIgnoreCase)) { continue }
+            $b = $hit.DirectoryName
+            for ($i = 0; $i -lt $depth; $i++) { $b = Split-Path $b -Parent }
+            if (-not ($b + '\').StartsWith($target.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { continue }
+            $base = $b; $found = $true; break
         }
     }
     $pairs = @(foreach ($f in $files) { [ordered]@{ src = $f.FullName; dst = (Join-Path $base $f.FullName.Substring($srcRoot.Length + 1)) } })

@@ -174,7 +174,7 @@ function renderHeader() {
   $('#readme-text').textContent = d.readme || '';
   $('#readme-box').hidden = !d.readme;
   $('#tools').innerHTML = (d.tools || []).map(t =>
-    `<button class="btn small tool-btn" data-launch="${esc(t.id)}" data-label="${esc(t.label)}" title="${esc(t.path)}">⚙ ${esc(t.label)}</button>`
+    `<button class="btn small tool-btn" data-launch="${esc(t.id)}" data-kind="${esc(t.kind)}" data-label="${esc(t.label)}" title="${esc(t.path)}">⚙ ${esc(t.label)}</button>`
   ).join('');
   $('#infobar').hidden = !d.readme && !(d.tools || []).length;
 }

@@ -35,11 +35,13 @@ function Invoke-Json([string]$url) {
 }
 
 function Save-Image([string]$url, [string]$target) {
+    # Erst in eine Temp-Datei laden: ein fehlgeschlagener Download (z. B. mit -Force) darf das vorhandene Cover nicht löschen
+    $tmp = $target + '.download'
     try {
-        $resp = Invoke-WebRequest -Uri $url -UserAgent $ua -TimeoutSec 60 -UseBasicParsing -OutFile $target -PassThru
-        if ((Get-Item -LiteralPath $target).Length -gt 5000) { return $true }
+        Invoke-WebRequest -Uri $url -UserAgent $ua -TimeoutSec 60 -UseBasicParsing -OutFile $tmp | Out-Null
+        if ((Get-Item -LiteralPath $tmp).Length -gt 5000) { Move-Item -LiteralPath $tmp -Destination $target -Force; return $true }
     } catch { }
-    if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force }
+    if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force }
     return $false
 }
 
