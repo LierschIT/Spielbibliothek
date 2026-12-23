@@ -4,11 +4,28 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      # Das Repo nutzt SHA-256-Objekt-IDs; actions/checkout legt ein SHA-1-Repo an und findet den Commit nicht.
+      # Deshalb hier selbst auschecken.
+      - name: Code holen (SHA-256-Repo)
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:GH_TOKEN"))
+          git init -q --object-format=sha256 .
+          git remote add origin "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY.git"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch -q --depth 1 origin $env:GITHUB_SHA
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git checkout -q FETCH_HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git log -1 --format='%H %s'
 
       - name: Werkzeuge installieren
         shell: powershell
